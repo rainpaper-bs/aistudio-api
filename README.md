@@ -166,15 +166,24 @@ python3 main.py client "画一只猫" --image --save cat.png
 
 ## 支持的模型
 
+> 以下为 2026-12-26 依据 Gemini API 官方定价页与 AI Studio 免费档核对后的结果，仅列出免费账户可用的对话类模型。
+
 | 模型 | ID | 默认 Google Search | 说明 |
 |------|-----|-------------------|------|
 | Gemma 4 31B | `gemma-4-31b-it` | ✅ | 默认文本模型 |
 | Gemma 4 26B A4B | `gemma-4-26b-a4b-it` | ✅ | MoE，4B 激活 |
-| Gemini 3 Flash | `gemini-3-flash-preview` | ❌ | 快速 |
-| Gemini 3.1 Pro | `gemini-3.1-pro-preview` | ❌ | |
+| Gemini Helium | `gemini-helium` | ❌ | 2026-12-18 GA，Gemini 4 Hydrogen 继任者 |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen` | ❌ | 2026-11-12 GA，1M 上下文 |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | ❌ | 3.7 Flash 的请求已路由至此 |
+| Gemini 3.6 Flash | `gemini-3.6-flash` | ❌ | 3.5 Flash 的请求已路由至此 |
+| Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | ❌ | |
 | Gemini 3.1 Flash Lite | `gemini-3.1-flash-lite` | ❌ | |
-| Gemini 3.1 Flash Image | `gemini-3.1-flash-image-preview` | ❌ | 默认图片模型，仅限 Pro/Ultra |
-| Gemini 3 Pro Image | `gemini-3-pro-image-preview` | ❌ | |
+| Gemini 3 Flash | `gemini-3-flash-preview` | ❌ | 预览版 |
+| Gemini Flash Latest | `gemini-flash-latest` | ❌ | 别名，指向最新 Flash |
+| Gemini Flash Lite Latest | `gemini-flash-lite-latest` | ❌ | 别名，指向最新 Flash Lite |
+
+> 付费专用（免费账户不可用，已在代码中注释）：Gemini 4 Carbon / Neon / Argon（Argon 已于 12-15 退役）、Gemini 3.1 Pro Preview、Nano Banana 生图系列（`gemini-nano-banana-2.1`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`、`gemini-3-pro-image`）、Gemini Omni 视频、Lyria 音乐等。
+> 已弃用：`gemini-3.7-flash`（→ 3.8 Flash）、`gemini-3.5-flash`（→ 3.6 Flash）、Gemini 2.5 Pro / 2.5 Flash（2026-11-02 弃用）。
 
 
 ## 配置

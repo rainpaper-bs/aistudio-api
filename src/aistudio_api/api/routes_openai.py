@@ -18,54 +18,60 @@ from .schemas import ChatRequest, ImageRequest
 
 router = APIRouter()
 
+# 模型列表（2026-12-26 依据 Gemini API 官方定价页 / AI Studio 免费档核对）
+# 仅启用免费账户可用的对话类模型；付费专用、已弃用模型以注释保留
 MODELS = [
-    # Gemma 4 系列
+    # Gemma 4 系列（开源，免费）
     {"id": "gemma-4-31b-it", "object": "model", "created": 1700000000, "owned_by": "google"},
     {"id": "gemma-4-26b-a4b-it", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # Gemini 3 系列
+
+    # Gemini 4 系列（免费）
+    {"id": "gemini-helium", "object": "model", "created": 1700000000, "owned_by": "google"},       # 2026-12-18 GA，Hydrogen 继任者
+    {"id": "gemini-4-hydrogen", "object": "model", "created": 1700000000, "owned_by": "google"},  # 2026-11-12 GA
+    # 付费专用，免费账户不可用
+    # {"id": "gemini-4-neon", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-4-carbon", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-4-argon", "object": "model", "created": 1700000000, "owned_by": "google"},    # 2026-12-15 退役，请求转至 Carbon
+
+    # Gemini 3 系列（免费）
     {"id": "gemini-3.8-flash", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3.7-flash", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3-flash-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # gemini-3.6-flash / 3.5-flash 已被官方设为付费模型，免费账户不可用
-    # {"id": "gemini-3.6-flash", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-3.5-flash", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3.1-pro-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+    {"id": "gemini-3.6-flash", "object": "model", "created": 1700000000, "owned_by": "google"},    # 3.5 Flash 已弃用，请求路由至此
+    {"id": "gemini-3.5-flash-lite", "object": "model", "created": 1700000000, "owned_by": "google"},
     {"id": "gemini-3.1-flash-lite", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3.1-flash-image-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3-pro-image-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3.1-flash-live-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    {"id": "gemini-3.1-flash-tts-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # Gemini 2.5 系列
-    # {"id": "gemini-2.5-pro", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-2.5-flash", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-2.5-flash-lite", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-2.5-flash-image", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-2.5-pro-preview-tts", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "gemini-2.5-flash-preview-tts", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # Gemini 2.0 系列
-    # {"id": "gemini-2.0-flash-lite", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # Latest 别名
-    {"id": "gemini-pro-latest", "object": "model", "created": 1700000000, "owned_by": "google"},
+    {"id": "gemini-3-flash-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # 已弃用（请求被官方路由到新模型）
+    # {"id": "gemini-3.7-flash", "object": "model", "created": 1700000000, "owned_by": "google"},  # 2026-10-08 起路由至 gemini-3.8-flash
+    # {"id": "gemini-3.5-flash", "object": "model", "created": 1700000000, "owned_by": "google"},  # 2026-10-08 起路由至 gemini-3.6-flash
+    # 付费专用
+    # {"id": "gemini-3.1-pro-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+
+    # Latest 别名（免费）
     {"id": "gemini-flash-latest", "object": "model", "created": 1700000000, "owned_by": "google"},
     {"id": "gemini-flash-lite-latest", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # Deep Research
-    # {"id": "deep-research-preview-04-2026", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "deep-research-max-preview-04-2026", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # 图片生成 (Imagen)
-    # {"id": "imagen-4.0-generate-001", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "imagen-4.0-ultra-generate-001", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "imagen-4.0-fast-generate-001", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # 视频生成 (Veo)
-    # {"id": "veo-3.1-generate-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "veo-3.1-fast-generate-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "veo-3.1-lite-generate-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "veo-2.0-generate-001", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # 音乐生成 (Lyria)
-    # {"id": "lyria-3-pro-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # {"id": "lyria-3-clip-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-    # # Robotics
-    # {"id": "gemini-robotics-er-1.6-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
-] 
+    # {"id": "gemini-pro-latest", "object": "model", "created": 1700000000, "owned_by": "google"}, # 指向付费 Pro，免费账户不可用
+
+    # 音频 / 实时 / TTS 系列（免费，但用于 Live API / TTS，本代理的聊天接口不适用，仅登记）
+    # {"id": "gemini-3.8-live", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.8-live-extended-thinking", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.8-flash-tts", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.8-flash-lite-tts", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.5-live-translate-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.5-transcribe", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.5-transcribe-live", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # 旧版音频模型（仍免费，官方建议迁移到 3.8 系列）
+    # {"id": "gemini-3.1-flash-live-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.1-flash-tts-preview", "object": "model", "created": 1700000000, "owned_by": "google"},
+
+    # 生图模型（Nano Banana 系列，均为付费专用，免费账户不可用）
+    # {"id": "gemini-nano-banana-2.1", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.1-flash-image", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3.1-flash-lite-image", "object": "model", "created": 1700000000, "owned_by": "google"},
+    # {"id": "gemini-3-pro-image", "object": "model", "created": 1700000000, "owned_by": "google"},
+
+    # 其他付费 / 未启用
+    # Gemini Omni Flash 视频（gemini-omni-1.1-flash）、Veo、Lyria 3.5、Genie 4、Gemini Deep Research（deep-research-*-04-2026）、Imagen 4（已关停）等均为付费或已下线
+    # Gemini 2.5 系列（2.5 Pro / 2.5 Flash 2026-11-02 弃用，2.5 Flash-Lite 仅限老用户）、Gemini 2.0 系列（已关停）
+]
 MODELS = [ModelCardResponse(**model) for model in MODELS]
 
 MODEL_IDS = {m.id for m in MODELS}
